@@ -24,6 +24,7 @@
   {% if include.full %}
     <div class="item-body prose">{% include faces.html html=it.content %}</div>
     <p class="byline">글 {{ site.author }}</p>
+    {% if it.updates %}<div class="item-updates"><p class="box-label">바뀐 내용</p><p class="u-lead">글을 올린 뒤 새로 나온 소식과 바로잡을 점을 반영해 본문을 고쳤습니다.</p><ul>{% for u in it.updates %}<li><span class="u-date mono">{{ u.date }}</span> {{ u.text }}</li>{% endfor %}</ul></div>{% endif %}
   {% else %}
     <details class="item-more">
       <summary><span class="sum-open">본문 펼치기</span><span class="sum-close">본문 접기</span> <span class="mono">약 {{ mins }}분</span></summary>

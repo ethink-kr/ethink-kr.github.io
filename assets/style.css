@@ -402,3 +402,9 @@ a.ch-video:hover { background: var(--accent); color: var(--surface); }
 .img-credit { margin-top: 2.2rem; font-size: 0.68rem; line-height: 1.5; color: var(--muted); }
 .img-credit span + span::before { content: " · "; }
 .img-credit a { color: inherit; text-decoration: underline; }
+
+/* 글을 올린 뒤 고친 내용 */
+.item-updates { margin: 1.5rem 0 0; padding: 0.9rem 1rem; border: 1px dashed var(--rule); border-radius: 6px; font-size: 0.9375rem; line-height: 1.7; }
+.item-updates .u-lead { margin: 0 0 0.4rem; color: var(--muted); }
+.item-updates ul { margin: 0; padding-left: 1.1rem; }
+.item-updates .u-date { color: var(--muted); margin-right: 0.35rem; }
