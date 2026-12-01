@@ -103,6 +103,9 @@
 - name: 센
   match: ["센", "아마티아 센", "아마르티아 센"]
   initial: 센
+- name: 누스바움
+  match: ["누스바움", "마사 누스바움"]
+  initial: 누
 - name: 싱어
   match: ["싱어"]
   img: /assets/faces/singer.jpg
