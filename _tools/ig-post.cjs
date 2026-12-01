@@ -7,6 +7,8 @@
 //   (인스타그램 API로는 투표를 만들 수 없어, 투표는 재형 님이 앱에서 직접 답니다. 이 댓글은 번호로 답하게 하는 대체 질문).
 //   댓글 관리 권한(instagram_business_manage_comments)이 토큰에 없으면 실패를 기록만 하고 넘어갑니다.
 // 사용: node _tools/ig-post.cjs [YYYY-MM-DD]   (날짜를 주지 않으면 어제, Asia/Seoul)
+//       node _tools/ig-post.cjs story:YYYY-MM-DD   (스토리만 다시 올림. 편집자 노트는 story:_notes/….yml)
+//       node _tools/ig-post.cjs token              (게시 없이 토큰만 60일 연장)
 const fs = require('fs'); const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const SITE = 'https://ethink.kr';
@@ -15,14 +17,18 @@ const USER = process.env.IG_USER_ID, TOKEN = process.env.IG_ACCESS_TOKEN;
 if (!USER || !TOKEN) { console.log('IG_USER_ID 또는 IG_ACCESS_TOKEN이 없어 건너뜁니다.'); process.exit(0); }
 
 const kst = new Date(Date.now() + 9 * 3600 * 1000);
-const arg = process.argv[2] || '';
+const rawArg = (process.argv[2] || '').trim();
+// token: 게시하지 않고 토큰만 연장(2026-12-02). story:날짜: 스토리만 다시 올림(게시물이 올라간 뒤 스토리만 실패했을 때).
+const tokenOnly = rawArg === 'token';
+const storyOnly = rawArg.startsWith('story:');
+const arg = tokenOnly ? '' : rawArg.replace(/^story:/, '').trim();
 // 편집자 노트·GPT 카드 뉴스: node _tools/ig-post.cjs <yml 경로>  (yml 안에 approved·caption·cards, 이미지는 assets/ig/<yml 이름>-01.jpg …)
 const noteFile = /\.ya?ml$/.test(arg) ? path.resolve(ROOT, arg) : null;
 // 인스타그램 API 캐러셀 최대 장수(메타 개발자 문서: 이미지·동영상 20개까지)
 const MAX_CARDS = 20;
 const day = noteFile ? '' : (arg || new Date(kst.getTime() - 24 * 3600 * 1000).toISOString().slice(0, 10));
 const dir = noteFile ? path.dirname(noteFile) : path.join(ROOT, '_items', day);
-if (!fs.existsSync(noteFile || dir)) { console.log(`${arg || day}: 올릴 글이 없습니다.`); process.exit(0); }
+if (!tokenOnly && !fs.existsSync(noteFile || dir)) { console.log(`${arg || day}: 올릴 글이 없습니다.`); process.exit(0); }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function api(p, opt = {}) {
@@ -68,17 +74,41 @@ async function postFirstComment(mediaId, text, label) {
   } catch (e) { console.log(`${label}: 첫 댓글 실패(게시물은 올라갔습니다) — ${String(e.message).slice(0, 300)}`); }
 }
 // 게시물을 올린 직후 표지를 스토리(9:16)로도 올립니다. 스토리가 실패해도 게시물은 이미 올라간 것이므로 오류만 기록하고 넘어갑니다.
+// 2026-12-02: 인스타그램 서버가 가끔 "Media Not Found"(code 24, 2207006)로 스토리 게시를 거부해서,
+// 실패하면 30초 뒤 새 컨테이너를 만들어 한 번 더 시도합니다. 컨테이너가 FINISHED가 된 뒤에만 게시합니다.
 async function postStory(name, label) {
   const url = `${SITE}/assets/ig/${name}-story.jpg`;
+  let ok = false;
+  for (let i = 0; i < 6; i++) { ok = await fetch(url, { method: 'HEAD' }).then(r => r.ok).catch(() => false); if (ok) break; await sleep(20000); }
+  if (!ok) { console.log(`${label}: 스토리 이미지(${name}-story.jpg)가 없어 스토리는 건너뜁니다.`); return false; }
+  let last = '';
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const c = await api(`/${USER}/media`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image_url: url, media_type: 'STORIES' }) });
+      let status = '';
+      for (let i = 0; i < 24; i++) { status = (await api(`/${c.id}?fields=status_code`)).status_code; if (status === 'FINISHED' || status === 'ERROR') break; await sleep(5000); }
+      if (status !== 'FINISHED') throw new Error(`스토리 컨테이너가 준비되지 않았습니다(status: ${status || '없음'})`);
+      await sleep(3000);
+      const pub = await api(`/${USER}/media_publish`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ creation_id: c.id }) });
+      console.log(`${label}: 스토리에도 올렸습니다. ID ${pub.id}${attempt > 1 ? ' (두 번째 시도)' : ''}`);
+      return true;
+    } catch (e) {
+      last = e.message;
+      if (attempt === 1) { console.log(`${label}: 스토리 첫 시도 실패, 30초 뒤 다시 시도합니다 — ${String(last).slice(0, 200)}`); await sleep(30000); }
+    }
+  }
+  console.log(`${label}: 스토리 게시 실패(게시물은 올라갔습니다) — ${last}. 「인스타그램 수동 작업」에 story:날짜를 넣으면 스토리만 다시 올립니다.`);
+  return false;
+}
+// 장기 토큰 갱신(발급 24시간 뒤부터 가능, 60일 연장). 새 토큰은 GH_PAT가 있을 때만 저장소 비밀에 다시 넣습니다.
+async function refreshToken() {
   try {
-    let ok = false;
-    for (let i = 0; i < 6; i++) { ok = await fetch(url, { method: 'HEAD' }).then(r => r.ok).catch(() => false); if (ok) break; await sleep(20000); }
-    if (!ok) { console.log(`${label}: 스토리 이미지(${name}-story.jpg)가 없어 스토리는 건너뜁니다.`); return; }
-    const c = await api(`/${USER}/media`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image_url: url, media_type: 'STORIES' }) });
-    for (let i = 0; i < 24; i++) { const st = await api(`/${c.id}?fields=status_code`); if (st.status_code === 'FINISHED') break; if (st.status_code === 'ERROR') throw new Error('스토리 컨테이너 오류'); await sleep(5000); }
-    const pub = await api(`/${USER}/media_publish`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ creation_id: c.id }) });
-    console.log(`${label}: 스토리에도 올렸습니다. ID ${pub.id}`);
-  } catch (e) { console.log(`${label}: 스토리 게시 실패(게시물은 올라갔습니다) — ${e.message}`); }
+    const r = await api(`/refresh_access_token?grant_type=ig_refresh_token`);
+    if (r.access_token) {
+      fs.writeFileSync(path.join(process.env.RUNNER_TEMP || '/tmp', 'ig_token_new'), r.access_token);
+      console.log(`토큰을 갱신했습니다(${Math.round(r.expires_in / 86400)}일 남음).`);
+    }
+  } catch (e) { console.log('토큰 갱신은 건너뜁니다: ' + e.message.slice(0, 160)); }
 }
 
 async function publish(imgs, caption, label) {
@@ -113,6 +143,21 @@ async function postNote(file, done) {
   return id ? 1 : 0;
 }
 (async () => {
+  if (tokenOnly) { await refreshToken(); console.log('게시 없이 토큰만 갱신했습니다.'); return; }
+  if (storyOnly) {
+    let n = 0;
+    if (noteFile) { if (await postStory(path.basename(noteFile).replace(/\.ya?ml$/, ''), path.basename(noteFile))) n++; }
+    else {
+      for (const f of fs.readdirSync(dir).filter(f => /^\d+\.md$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b))) {
+        const k = f.replace('.md', ''); const cardsPath = path.join(dir, `ig-cards-${k}.yml`);
+        if (!fs.existsSync(cardsPath) || !/^approved:\s*true\s*$/m.test(fs.readFileSync(cardsPath, 'utf8'))) { console.log(`${day}/${k}: 승인된 카드가 없어 스토리를 건너뜁니다.`); continue; }
+        if (await postStory(`${day}-${k}`, `${day}/${k}`)) n++;
+      }
+    }
+    await refreshToken();
+    console.log(`올린 스토리 ${n}개.`);
+    return;
+  }
   const recent = await api(`/${USER}/media?fields=caption,timestamp&limit=10`);
   const done = new Set((recent.data || []).map(m => firstLine(m.caption)));
   const files = noteFile ? [path.basename(noteFile)] : fs.readdirSync(dir).filter(f => /^\d+\.md$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b));
@@ -168,13 +213,6 @@ async function postNote(file, done) {
     await postStory(`${day}-${n}`, `${day}/${n}`);
     posted++;
   }
-  // 장기 토큰 갱신(발급 24시간 뒤부터 가능, 60일 연장). 새 토큰은 GH_PAT가 있을 때만 저장소 비밀에 다시 넣습니다.
-  try {
-    const r = await api(`/refresh_access_token?grant_type=ig_refresh_token`);
-    if (r.access_token) {
-      fs.writeFileSync(path.join(process.env.RUNNER_TEMP || '/tmp', 'ig_token_new'), r.access_token);
-      console.log(`토큰을 갱신했습니다(${Math.round(r.expires_in / 86400)}일 남음).`);
-    }
-  } catch (e) { console.log('토큰 갱신은 건너뜁니다: ' + e.message.slice(0, 160)); }
+  await refreshToken();
   console.log(`올린 글 ${posted}편.`);
 })().catch(e => { console.error(e.message); process.exit(1); });

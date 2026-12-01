@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       post_day:
-        description: 올릴 글 날짜 YYYY-MM-DD, 또는 편집자 노트 파일 _notes/YYYY-MM-DD-이름.yml
+        description: 올릴 글 날짜 YYYY-MM-DD, 또는 편집자 노트 파일 _notes/YYYY-MM-DD-이름.yml · 스토리만 다시 올리려면 story:YYYY-MM-DD · 게시 없이 토큰만 연장하려면 token
         required: true
 permissions:
   contents: read
