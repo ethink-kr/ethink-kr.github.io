@@ -93,6 +93,12 @@
   credit: 오카모토 요이치 사진(백악관)
   license: 퍼블릭 도메인
   url: https://commons.wikimedia.org/wiki/File:Lyndon_B._Johnson_photo_portrait-Black%27n_white_(Cropped).jpg
+- name: 맹자
+  match: ["맹자"]
+  img: /assets/faces/mencius.jpg
+  credit: E. T. C. 워너, 『중국의 신화와 전설』(1922) 삽화
+  license: 퍼블릭 도메인
+  url: https://commons.wikimedia.org/wiki/File:Mencius.jpg
 # 생존 인물은 자유 이용 사진이 드물다. 사진이 없으면 img 대신 initial(머리글자)을 적으면 같은 자리에 글자 원이 붙는다. 사진을 쓰려면 저작권자(출판사·본인)의 허락을 받은 뒤 img로 바꾼다.
 - name: 송길영
   match: ["송길영"]
@@ -167,3 +173,6 @@
   credit: 「공자 행교상」, 전 오도자 그림(탁본)
   license: 퍼블릭 도메인
   url: https://commons.wikimedia.org/wiki/File:Confucius_Tang_Dynasty.jpg
+- name: 야스퍼스
+  match: ["야스퍼스", "칼 야스퍼스", "카를 야스퍼스"]
+  initial: 야
