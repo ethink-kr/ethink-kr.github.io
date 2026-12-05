@@ -176,3 +176,15 @@
 - name: 야스퍼스
   match: ["야스퍼스", "칼 야스퍼스", "카를 야스퍼스"]
   initial: 야
+- name: 벤야민
+  match: ["벤야민", "발터 벤야민"]
+  img: /assets/faces/benjamin.jpg
+  credit: 증명사진(1928, 작자 미상), 베를린 예술아카데미 발터 벤야민 아카이브
+  license: 퍼블릭 도메인
+  url: https://commons.wikimedia.org/wiki/File:Walter_Benjamin_vers_1928.jpg
+- name: 로크
+  match: ["로크", "존 로크"]
+  img: /assets/faces/locke.jpg
+  credit: 고드프리 넬러 그림(1697, 예르미타시 미술관)
+  license: 퍼블릭 도메인
+  url: https://commons.wikimedia.org/wiki/File:Godfrey_Kneller_-_Portrait_of_John_Locke_(Hermitage).jpg
