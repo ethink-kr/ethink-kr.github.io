@@ -34,6 +34,7 @@
     - { name: 교보문고, url: "https://product.kyobobook.co.kr/detail/S000220363378" }
 - title: 한눈에 보는 서양 윤리 사상 연표
   cover: /assets/covers/western-ethics-timeline.jpg
+  credit: 지은이 박재형 · 엮은이 길벗윤리교사팀
   kind: 연표 포스터
   meta: 길벗 · 2026년 11월 · 740×510mm 2장 · 정가 6,900원
   desc: 서양 윤리 사상가 131명을 대형 포스터 두 장에 담았습니다. 한 장은 태어난 해에 따라 10개 시대로 나눈 연표이고, 다른 한 장은 23개 학파로 묶은 사상의 흐름도입니다. 2022 개정 고등학교 교육과정을 바탕으로 했습니다.
@@ -42,6 +43,7 @@
     - { name: 알라딘, url: "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=408771501" }
 - title: 한눈에 보는 동양 윤리 사상 연표
   cover: /assets/covers/eastern-ethics-timeline.jpg
+  credit: 지은이 박재형 · 엮은이 길벗윤리교사팀
   kind: 연표 포스터
   meta: 길벗 · 2026년 11월 · 740×510mm 2장 · 정가 6,900원
   desc: 중국·인도 사상가 39명과 한국 사상가 53명, 모두 92명의 윤리 사상가를 대형 포스터 두 장에 담았습니다. 중국의 왕조와 한국의 시대를 나란히 놓은 연표와, 사상의 계보를 잇는 흐름도로 이루어져 있습니다.
