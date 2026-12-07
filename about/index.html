@@ -34,7 +34,7 @@ title: 소개
       <p class="book-kind">{{ b.kind }}</p>
       <h3 class="book-title">{{ b.title }}</h3>
       <p class="book-meta mono">{{ b.meta }}</p>
-      <p class="book-authors">지은이 {{ b.authors }}</p>
+      {% if b.authors %}<p class="book-authors">지은이 {{ b.authors }}</p>{% endif %}
       <p class="book-desc">{{ b.desc }}</p>
       {% if b.links.size > 0 %}<p class="book-links">{% for l in b.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.name }} ↗</a>{% endfor %}</p>{% endif %}
       <div class="book-buy"><span class="box-label">구하는 곳</span>{% for l in b.buy %}<a class="dl" href="{{ l.url }}" target="_blank" rel="noopener">{{ l.name }}</a>{% endfor %}</div>
