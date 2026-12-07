@@ -143,7 +143,6 @@ body.pull{background:var(--deep)}
 .pull .top .cat{background:rgba(255,255,255,.14)} .pull .top .page,.pull .foot{color:rgba(255,255,255,.75)} .pull .foot{border-top-color:rgba(255,255,255,.25)} .pull .foot .url{color:rgba(255,255,255,.9)}
 .pq{margin:auto 0;color:#fff}
 .pull .foot{margin-top:0}
-.pq .mk{font-family:"Gowun Batang",serif;font-size:150px;line-height:.6;color:rgba(255,255,255,.35)}
 .pq .t{font-family:"Gowun Batang",serif;font-weight:700;font-size:64px;line-height:1.5;word-break:keep-all;letter-spacing:-.01em;margin-top:20px}
 .pq .by{font-size:30px;color:rgba(255,255,255,.8);margin-top:44px}
 /* 마지막 장: 이번 주 질문 */
@@ -190,7 +189,7 @@ function render(c, i) {
   }
   if (t === 'pull') {
     const by = c.source && c.who && String(c.source).startsWith(c.who) ? c.source : [c.who, c.source].filter(Boolean).join(' · ');
-    return page(i, `<div class="pq"><p class="mk">“</p><p class="t" style="font-size:${String(c.text).length <= 30 ? 72 : String(c.text).length <= 50 ? 62 : 56}px">${esc(c.text).replace(/\n/g, '<br>')}”</p>${by ? `<p class="by">— ${esc(by)}</p>` : ''}</div>`);
+    return page(i, `<div class="pq"><p class="t" style="font-size:${String(c.text).length <= 30 ? 72 : String(c.text).length <= 50 ? 62 : 56}px">“${esc(c.text).replace(/\n/g, '<br>')}”</p>${by ? `<p class="by">— ${esc(by)}</p>` : ''}</div>`);
   }
   if (t === 'end') {
     const q = c.question || fm.question;
