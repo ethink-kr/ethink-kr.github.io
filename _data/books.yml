@@ -10,6 +10,7 @@
     - { name: 교과서 미리보기, url: "https://storage.googleapis.com/gilbut-homepage/preview/high/2022_humanitiesethics_textbook/index.html" }
   buy:
     - { name: 길벗출판사 공식 스토어, url: "https://smartstore.naver.com/gilbutbooks" }
+    - { name: 교과서협회쇼핑몰, url: "https://www.ktbookmall.com/user/shop/01_normal/list.do?cat=13&code=47381" }
 - title: 고등학교 윤리문제 탐구
   cover: /assets/covers/ethics-inquiry.jpg
   kind: 교과서·지도서
@@ -21,6 +22,7 @@
     - { name: 교과서 미리보기, url: "https://storage.googleapis.com/gilbut-homepage/preview/high/2022_ethicsinquiry_textbook/index.html" }
   buy:
     - { name: 길벗출판사 공식 스토어, url: "https://smartstore.naver.com/gilbutbooks" }
+    - { name: 교과서협회쇼핑몰, url: "https://www.ktbookmall.com/user/shop/01_normal/list.do?cat=13&code=47631" }
 - title: 윤리 사상가로 읽는 통합사회
   cover: /assets/covers/ethics-thinkers.jpg
   kind: 단행본
