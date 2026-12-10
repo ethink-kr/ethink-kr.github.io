@@ -240,6 +240,12 @@
   name: 특별 기획
   about: 하나의 주제를 여러 편에 걸쳐 이어 가는 기획 연재입니다.
   items:
+  - title: 한 해를 돌아보는 윤리 영화 셋
+    desc: 윤리적 질문을 담은 영화 세 편으로 한 해를 돌아보며 수업을 마무리합니다.
+    url: https://pf.kakao.com/_PVHxjn/contents/posts/115507004
+    date: 2026. 12.
+    tags:
+    - 활동지
   - title: 윤리 출제 클립아트 스튜디오
     desc: 윤리 문항을 출제할 때 쓸 클립아트를 한곳에서 골라 쓸 수 있도록 마련했습니다.
     url: https://pf.kakao.com/_PVHxjn/115252291
