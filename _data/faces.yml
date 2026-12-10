@@ -188,3 +188,12 @@
   credit: 고드프리 넬러 그림(1697, 예르미타시 미술관)
   license: 퍼블릭 도메인
   url: https://commons.wikimedia.org/wiki/File:Godfrey_Kneller_-_Portrait_of_John_Locke_(Hermitage).jpg
+- name: 아렌트
+  match: ["아렌트", "한나 아렌트"]
+  initial: 아
+- name: 러셀
+  match: ["러셀", "버트런드 러셀"]
+  initial: 러
+- name: 빌 게이츠
+  match: ["빌 게이츠", "게이츠"]
+  initial: 게
