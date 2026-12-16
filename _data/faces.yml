@@ -200,3 +200,12 @@
 - name: 빌 게이츠
   match: ["빌 게이츠", "게이츠"]
   initial: 게
+- name: 레오폴드
+  match: ["레오폴드"]
+  img: /assets/faces/leopold.jpg
+  credit: 하워드 자니저 사진(1946), 미국 어류야생동물관리국 국립보전훈련센터 기록관
+  license: 퍼블릭 도메인
+  url: https://commons.wikimedia.org/wiki/File:Aldo_Leopold,_1946_(cropped).jpg
+- name: 테일러
+  match: ["테일러"]
+  initial: 테
