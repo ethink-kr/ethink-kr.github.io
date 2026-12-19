@@ -37,6 +37,7 @@ jobs:
         uses: actions/deploy-pages@v4
   # '올려' 요청: _publish/ig-request.txt 가 바뀐 push에서만, 사이트 배포가 끝난 뒤 그 날짜의 승인된 카드 뉴스를 올린다(2026-12-10 재형 님 지시).
   # 파일 내용은 올릴 글 날짜 한 줄(YYYY-MM-DD). 같은 글은 ig-post.cjs가 캡션 첫 줄로 걸러 두 번 올리지 않는다.
+  # 편집자 노트·「교과서 속 한 문장」처럼 _notes/에 둔 인스타그램 전용 게시물은 날짜 대신 파일 경로(_notes/YYYY-MM-DD-이름.yml)를 적는다(2026-12-19).
   instagram_request:
     needs: deploy
     runs-on: ubuntu-latest
@@ -55,6 +56,10 @@ jobs:
           if [ "${{ github.event_name }}" = "push" ] && [ -f _publish/ig-request.txt ] && git diff --name-only "$before" "${{ github.sha }}" 2>/dev/null | grep -qx '_publish/ig-request.txt'; then
             day="$(head -n1 _publish/ig-request.txt | tr -d '[:space:]')"
             echo "day=$day" >> "$GITHUB_OUTPUT"; echo "요청: $day"
+            case "$day" in
+              _notes/*.yml|_notes/*.yaml) n="$(basename "$day")"; echo "img=${n%.*}-01.jpg" >> "$GITHUB_OUTPUT" ;;
+              *) echo "img=${day}-1-01.jpg" >> "$GITHUB_OUTPUT" ;;
+            esac
           else
             echo "인스타그램 요청 없음"
           fi
@@ -65,7 +70,7 @@ jobs:
       - name: 카드 이미지가 사이트에 뜰 때까지 기다리기(최대 10분)
         if: steps.req.outputs.day != ''
         run: |
-          u="https://ethink.kr/assets/ig/${{ steps.req.outputs.day }}-1-01.jpg"
+          u="https://ethink.kr/assets/ig/${{ steps.req.outputs.img }}"
           for i in $(seq 1 20); do c=$(curl -s -o /dev/null -w '%{http_code}' "$u?t=$(date +%s)"); echo "$i: $c"; [ "$c" = "200" ] && exit 0; sleep 30; done; echo "카드 이미지를 받을 수 없습니다"; exit 1
       - name: 카드 뉴스 올리기
         if: steps.req.outputs.day != ''
