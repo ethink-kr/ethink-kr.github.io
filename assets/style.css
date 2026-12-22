@@ -425,7 +425,7 @@ a.ch-video:hover { background: var(--accent); color: var(--surface); }
 .yeobaeki-memo-link { margin-top: 0.5rem !important; font-size: var(--step--1); }
 .yeobaeki-memo-link a { color: var(--accent); font-weight: 600; text-decoration: none; }
 .yeobaeki-about { display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; align-items: flex-start; }
-.yeobaeki-about img { width: min(17rem, 100%); height: auto; border: 1px solid var(--rule); border-radius: 12px; }
+.yeobaeki-about img { width: min(24rem, 100%); height: auto; border: 1px solid var(--rule); border-radius: 12px; }
 .yeobaeki-about .prose { flex: 1 1 18rem; min-width: 0; }
 @media (max-width: 640px) {
   .hero-figure { flex-basis: 100%; }
