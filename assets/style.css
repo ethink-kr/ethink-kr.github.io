@@ -431,3 +431,10 @@ a.ch-video:hover { background: var(--accent); color: var(--surface); }
   .hero-figure { flex-basis: 100%; }
   .yeobaeki-memo-face { width: 56px; height: 56px; }
 }
+
+/* 양끝정렬 간격 벌어짐 방지: 좁은 폭과 좁은 상자에서는 왼쪽 정렬을 허용한다 */
+.prose p a, .prose li a { overflow-wrap: anywhere; }
+.yeobaeki-about .prose p, .book-desc, .footer-meta p { text-align: left; }
+@media (max-width: 40rem) {
+  .prose p, .prose li, .issue-lead, .box p, .src blockquote p { text-align: left; }
+}
