@@ -4,14 +4,20 @@ layout: default
 {% assign news = site.items | where_exp: "i", "i.date <= site.time" %}
 {% assign reads = site.reads | where_exp: "r", "r.date <= site.time" %}
 {% assign posts = news | concat: reads | sort: "date" | reverse %}
-<section class="hero">
-  <h1 class="hero-title">{{ site.tagline }}</h1>
-  <p class="hero-lead">{{ site.home_lead }}</p>
-  <p class="hero-when">{{ site.home_when }}</p>
-  <div class="hero-btns">
-    <a class="btn" href="#latest">최신 글 읽기</a>
-    {% if site.newsletter %}<a class="btn btn-sub" href="{{ site.newsletter }}" target="_blank" rel="noopener">무료 뉴스레터 구독</a>{% endif %}
+<section class="hero hero-yeobaeki">
+  <div class="hero-text">
+    <h1 class="hero-title">{{ site.tagline }}</h1>
+    <p class="hero-lead">{{ site.home_lead }}</p>
+    <p class="hero-when">{{ site.home_when }}</p>
+    <div class="hero-btns">
+      <a class="btn" href="#latest">최신 글 읽기</a>
+      {% if site.newsletter %}<a class="btn btn-sub" href="{{ site.newsletter }}" target="_blank" rel="noopener">무료 뉴스레터 구독</a>{% endif %}
+    </div>
   </div>
+  <figure class="hero-figure">
+    <a href="{{ '/about/#yeobaeki' | relative_url }}"><img src="{{ '/assets/character/yeobaeki-peek.jpg' | relative_url }}" alt="교과서 아래에서 빼꼼 얼굴을 내미는 여백이" width="720" height="527"></a>
+    <figcaption>잠깐만요. 저는 여백이예요. 교과서 여백에서 질문을 적어요. <a href="{{ '/about/#yeobaeki' | relative_url }}">여백이 소개 →</a></figcaption>
+  </figure>
 </section>
 
 <section class="feed" id="latest">
