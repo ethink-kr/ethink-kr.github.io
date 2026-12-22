@@ -1,0 +1,8 @@
+<aside class="yeobaeki-memo no-print" aria-label="여백이의 여백 메모">
+  <img class="yeobaeki-memo-face" src="{{ '/assets/character/yeobaeki.png' | relative_url }}" alt="여백이" width="72" height="72" loading="lazy">
+  <div>
+    <p class="yeobaeki-memo-name">여백이의 여백 메모</p>
+    <p class="yeobaeki-memo-text">{% if page.yeobaeki %}{{ page.yeobaeki }}{% else %}잠깐만요. 이 글에서 걸린 문장이 있었나요? 일단 여백에 적어 두고, 인스타그램에서 같이 이야기해요.{% endif %}</p>
+    {% if site.instagram %}<p class="yeobaeki-memo-link"><a href="{{ site.instagram }}?from=ethink-site" target="_blank" rel="noopener">인스타그램에서 여백이 만나기 ↗</a></p>{% endif %}
+  </div>
+</aside>
