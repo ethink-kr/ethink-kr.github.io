@@ -6,6 +6,13 @@
   credit: 요한 고틀리프 베커 그림(1768)
   license: 퍼블릭 도메인
   url: https://commons.wikimedia.org/wiki/File:Immanuel_Kant_-_Gemaelde_1.jpg
+- name: 사르트르
+  match: ["사르트르"]
+  img: /assets/faces/sartre.jpg
+  credit: Moshe Milner 사진(1967, 이스라엘 정부공보처)
+  license: CC BY-SA 3.0
+  license_url: https://creativecommons.org/licenses/by-sa/3.0/
+  url: https://commons.wikimedia.org/wiki/File:Flickr_-_Government_Press_Office_(GPO)_-_Jean_Paul_Sartre_and_Simone_De_Beauvoir_welcomed_by_Avraham_Shlonsky_and_Leah_Goldberg_(cropped).jpg
 - name: 플라톤
   match: ["플라톤"]
   img: /assets/faces/plato.jpg
