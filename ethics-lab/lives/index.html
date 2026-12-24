@@ -1,0 +1,127 @@
+---
+layout: default
+title: 사상가의 생애 지도
+lead: 태어나고, 배우고, 쫓겨나고, 책을 쓰는 사상가 22명을 지도 위에서 따라가는 수업용 지도
+og_image: /assets/og/lab.jpg
+published: false   # 비공개. 공개할 때 이 줄을 지웁니다. 지우면 「윤리 실험실」 목록에도 저절로 나타납니다.
+lab_no: "08"
+lab_info: 사상가 22명 · 생애 장면 242개 · 논박 장면 12개
+lab_subjects: 『통합사회』 · 『현대사회와 윤리』 · 『윤리와 사상』
+lab_desc: 석가모니와 공자부터 롤스와 하이에크까지, 교과서에 나오는 사상가 22명의 삶을 세계 지도 위에서 장면으로 따라갑니다. 사상가를 고르고 재생 단추를 누르면 태어난 곳에서 시작해 배움, 여행, 결혼, 책, 핍박, 죽음의 장면이 차례로 나오고, 장소가 바뀔 때에는 걷거나 배와 기차를 타고 이동합니다. 맹자와 고자, 롤스와 노직, 케인스와 하이에크처럼 서로 맞선 주장을 한 줄씩 주고받는 논박 장면 12개에는 함께 생각해 볼 질문이 붙어 있습니다.
+lab_go: 생애 지도 열기   # 목록에 나오는 단추 이름(없으면 「체험하기」)
+lab_teacher: false       # 선생님 화면이 없는 체험. 목록에서 「선생님 화면」 단추를 감춥니다.
+---
+{% comment %}
+  사상가의 생애 지도(윤리 사상 지형도의 버전 2). 이 폴더의 style.css, app.js, figures.js, scenes.js, data/는
+  원본(별도 프로젝트 폴더의 site-v2/)을 그대로 복사한 것이고, 이 index.html만 에씽크 전용입니다.
+  처음 화면은 사이트 머리말과 꼬리말 사이에 들어가고, 지도 화면은 화면 전체를 씁니다.
+  사상가 수, 장면 수, 논박 장면 수가 바뀌면 위 앞머리(lead, lab_info, lab_desc)와 아래 머리말 줄의 숫자도 함께 고칩니다.
+  자료를 고치는 방법은 README의 「윤리 실험실 운영」에 있습니다.
+{% endcomment %}
+{% assign lives_v = site.time | date: '%s' %}
+<link rel="stylesheet" href="{{ '/ethics-lab/lives/style.css' | relative_url }}?v={{ lives_v }}">
+<style>
+.lab-meta{margin:0;overflow:hidden;color:var(--accent)}
+.lab-meta .lm-in{display:flex;flex-wrap:wrap;margin-left:-1.6rem}
+.lab-meta .lm-in>span{white-space:nowrap}
+.lab-meta .lm-in>span::before{content:"·";display:inline-block;width:1.6rem;text-align:center;color:var(--muted)}
+</style>
+
+<!-- 처음 화면: 사상가와 논박 장면 고르기 -->
+<div id="hub" class="hub hub-in">
+  <section class="issue-hero">
+    <p class="lab-meta mono"><span class="lm-in"><span>ETHICS LAB</span><span>EXPERIENCE {{ page.lab_no }}</span><span>사상가 22명</span><span>논박 장면 12개</span></span></p>
+    <h1 class="issue-title">{{ page.title }}</h1>
+    <p class="issue-lead">{{ page.lead }}</p>
+    <p class="hub-note" id="hub-note"></p>
+  </section>
+  <noscript><p>이 지도는 브라우저의 자바스크립트를 켜야 볼 수 있습니다.</p></noscript>
+  <div class="hub-in" id="hub-body"></div>
+  <section class="hub-foot" id="hub-foot"></section>
+</div>
+
+<!-- 지도 화면: 생애 장면과 논박 장면 -->
+<div id="atlas" class="atlas" hidden>
+  <div id="stage" class="stage">
+    <canvas id="base" aria-hidden="true"></canvas>
+    <svg id="overlay" aria-hidden="true">
+      <defs>
+        <radialGradient id="spot" cx="50%" cy="56%" r="50%">
+          <stop offset="0" stop-color="#fffdf4" stop-opacity=".97"/>
+          <stop offset=".62" stop-color="#fffdf4" stop-opacity=".9"/>
+          <stop offset="1" stop-color="#fffdf4" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="spotn" cx="50%" cy="56%" r="50%">
+          <stop offset="0" stop-color="#3b4a66" stop-opacity=".96"/>
+          <stop offset=".62" stop-color="#2f3b55" stop-opacity=".9"/>
+          <stop offset="1" stop-color="#2f3b55" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g id="g-trail"></g>
+      <g id="g-scene"></g>
+      <g id="g-mover"></g>
+    </svg>
+    <div class="cap" id="cap" hidden></div>
+    <div class="say" id="say" hidden></div>
+
+    <div class="ui titlebox">
+      <a class="back" href="#hub">← 처음 화면</a>
+      <p class="kicker mono" id="map-kicker"></p>
+      <h1 id="map-title"></h1>
+    </div>
+
+    <div class="ui tools">
+      <div class="zoom">
+        <button type="button" id="zoom-in" aria-label="확대" title="확대">＋</button>
+        <button type="button" id="zoom-out" aria-label="축소" title="축소">－</button>
+        <button type="button" id="zoom-fit" aria-label="장면으로 돌아가기" title="장면으로 돌아가기">⤢</button>
+      </div>
+    </div>
+
+    <div class="ui yearbox" aria-live="polite">
+      <p class="era-idx mono" id="sc-idx"></p>
+      <p class="year" id="year-big"></p>
+      <p class="era-name" id="year-sub"></p>
+    </div>
+  </div>
+
+  <div id="controls" class="controls">
+    <div class="ctl-row">
+      <button type="button" class="abtn" id="btn-first" title="처음 장면으로">⏮ 처음</button>
+      <button type="button" class="abtn" id="btn-prev" aria-label="이전 장면" title="이전 장면 (←)">◀</button>
+      <button type="button" class="abtn primary" id="btn-play" title="재생 (스페이스 바)">▶ 재생</button>
+      <button type="button" class="abtn" id="btn-next" aria-label="다음 장면" title="다음 장면 (→)">▶</button>
+      <div class="slider-wrap">
+        <input type="range" id="slider" min="0" max="1" step="1" value="0" aria-label="장면">
+      </div>
+      <select id="speed" aria-label="재생 속도">
+        <option value="0.6">느리게</option>
+        <option value="1" selected>보통</option>
+        <option value="1.7">빠르게</option>
+      </select>
+    </div>
+    <div class="sc-tabs" id="sc-tabs" role="tablist" aria-label="장면"></div>
+  </div>
+
+  <aside id="panel" class="panel">
+    <section class="p-sec" id="p-who"></section>
+    <section class="p-sec" id="p-scene" aria-live="polite"></section>
+    <section class="p-sec" id="p-more"></section>
+    <section class="p-sec" id="p-list"></section>
+  </aside>
+</div>
+
+<!-- 그림 확인용 화면 (주소 끝에 #lab) -->
+<div id="lab" class="hub" hidden>
+  <div class="hub-in" id="lab-body"></div>
+</div>
+
+{% comment %} defer: 사이트의 방문 통계 코드가 먼저 돌게 하려는 것입니다(지도 앱이 창 제목을 바꾸기 전의 제목을 기록). {% endcomment %}
+<script defer src="{{ '/ethics-lab/lives/data/land.js' | relative_url }}?v={{ lives_v }}"></script>
+<script defer src="{{ '/ethics-lab/lives/data/thinkers.js' | relative_url }}?v={{ lives_v }}"></script>
+<script defer src="{{ '/ethics-lab/lives/figures.js' | relative_url }}?v={{ lives_v }}"></script>
+<script defer src="{{ '/ethics-lab/lives/scenes.js' | relative_url }}?v={{ lives_v }}"></script>
+<script defer src="{{ '/ethics-lab/lives/data/lives-1.js' | relative_url }}?v={{ lives_v }}"></script>
+<script defer src="{{ '/ethics-lab/lives/data/lives-2.js' | relative_url }}?v={{ lives_v }}"></script>
+<script defer src="{{ '/ethics-lab/lives/data/disputes.js' | relative_url }}?v={{ lives_v }}"></script>
+<script defer src="{{ '/ethics-lab/lives/app.js' | relative_url }}?v={{ lives_v }}"></script>
