@@ -147,7 +147,11 @@
       draw: () => ({ front: plain(`<rect x="-10" y="-16.5" width="66" height="3.4" fill="${WOOD}"/><rect x="-6" y="-13" width="3" height="13" fill="${DWOOD}"/><rect x="49" y="-13" width="3" height="13" fill="${DWOOD}"/>`) }) }
   };
 
-  /* 장면 하나를 조립한다. 돌려주는 값: { svg, hx(주인공 가로 자리), cx(첫 조연 가로 자리), xs(주인공과 조연들의 가로 자리) } */
+  /* 말풍선 꼬리가 닿을 높이. 서 있는 어른의 머리 위가 62이고, 아이와 앉은 사람, 누운 사람은 그보다 낮다. */
+  const topOf = (pose, kid, y) => (pose === 'lie' ? 26 : kid ? 42 : pose === 'med' ? 47 : pose === 'sit' || pose === 'desk' ? 53 : 62) - (y || 0);
+
+  /* 장면 하나를 조립한다. 돌려주는 값: { svg, hx(주인공 가로 자리), cx(첫 조연 가로 자리),
+     xs(주인공과 조연들의 가로 자리), hs(주인공과 조연들의 말풍선 높이) } */
   function build(sc, T, LIVES) {
     const t = TPL[sc.tpl] || TPL.solo;
     const hl = lookOf(T, sc.as);
@@ -179,11 +183,14 @@
         hold: sc.hold || h.hold, label: T.n, cls: 'e-l', delay: next(), seat: sc.seat != null ? sc.seat : h.seat });
     }
     const cposes = [].concat(sc.cpose || []), cholds = [].concat(sc.chold || []);
-    const xs = [noHero ? 0 : h.x];
+    // 누운 사람은 머리가 왼쪽에 있으므로 말풍선도 머리 쪽으로 옮긴다.
+    const xs = [noHero ? 0 : h.x - ((sc.pose || h.pose) === 'lie' ? 12 : 0)];
+    const hs = [noHero ? (sc.tpl === 'ride' ? 78 : 40) : topOf(sc.pose || h.pose, sc.kid || h.child || hl.child, h.y)];
     (sc.cast || t.dc || []).forEach((spec, i) => {
       const c = (t.c || [])[i] || { x: 62 + i * 18, flip: 1 };
       xs.push(c.x);
       const r = castOf(T, spec, LIVES);
+      hs.push(topOf(cposes[i] || c.pose, r.child || r.look.child, c.y));
       mid += person({ x: c.x, y: c.y || 0, look: r.look, pose: cposes[i] || c.pose, flip: c.flip, child: r.child, hold: cholds[i] || r.hold || c.hold,
         label: r.label, cls: c.flip ? 'e-r' : 'e-l', delay: next(), seat: c.seat });
     });
@@ -198,8 +205,11 @@
     });
 
     const ground = `<ellipse class="spot${sc.night ? ' night' : ''}" cx="0" cy="-34" rx="130" ry="78"/><ellipse class="ground" cx="0" cy="3" rx="106" ry="8.5"/>`;
-    return { svg: ground + back + mid + (own.front || '') + front + sky, hx, cx, xs };
+    return { svg: ground + back + mid + (own.front || '') + front + sky, hx, cx, xs, hs };
   }
 
-  window.SCN = { build, lookOf, castOf, ERA, ROLE, tpls: Object.keys(TPL) };
+  /* 자료에 cast가 없을 때 그 장면 틀이 세우는 사람들 */
+  const defCast = tpl => (TPL[tpl] || {}).dc || [];
+
+  window.SCN = { build, lookOf, castOf, defCast, ERA, ROLE, tpls: Object.keys(TPL) };
 })();

@@ -196,6 +196,7 @@ button, select, input { font: inherit; color: inherit; }
 .step.cur .st-text { display: block; }
 .qbox { border-left: 3px solid var(--mark); background: var(--paper); padding: 0.55rem 0.8rem; font-size: 0.9375rem; line-height: 1.75; display: flex; flex-direction: column; gap: 0.35rem; }
 .qbox b { font-size: var(--step--1); letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+.qbox.made { border-left-color: var(--rule); }
 
 .card-head { display: flex; flex-direction: column; gap: 0.1rem; }
 .card-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.6rem; }
@@ -293,7 +294,12 @@ body.atlas-on > main.wrap { max-width: none; margin: 0; padding: 0; display: blo
 .cap b { font-family: var(--font-display); font-size: var(--step-1); line-height: 1.4; text-wrap: balance; }
 .cap span { font-size: var(--step--1); color: var(--muted); line-height: 1.5; }
 .say { position: absolute; z-index: 3; transform: translate(-50%, -100%); max-width: min(15rem, 62%); width: max-content; padding: 0.3rem 0.7rem; background: var(--mark); color: var(--mark-ink); border-radius: 12px; font-size: 0.9375rem; font-weight: 600; line-height: 1.45; text-align: center; box-shadow: 0 2px 8px rgb(0 0 0 / 0.14); pointer-events: none; animation: capin 0.4s 0.5s ease-out both; }
-.say::after { content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: var(--mark); }
+.say::after { content: ""; position: absolute; left: calc(50% + var(--tail, 0px)); bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: var(--mark); }
+/* 지어낸 대사의 말풍선은 흰 바탕으로 그려서, 기록에 전하는 말(노란 말풍선)과 구별한다. */
+.say.made { background: var(--surface); color: var(--ink); font-weight: 500; box-shadow: 0 0 0 1px var(--rule), 0 2px 8px rgb(0 0 0 / 0.14); }
+.say.made::after { border-top-color: var(--surface); filter: drop-shadow(0 1px 0 var(--rule)); }
+/* 설명 줄: 대사로 풀기 어려운 장면에서 말풍선 없이 장면 아래에 놓는 한 줄 */
+.nar { position: absolute; z-index: 2; transform: translate(-50%, 0); max-width: min(22rem, calc(100% - 24px)); width: max-content; padding: 0.15rem 0.6rem; background: color-mix(in srgb, var(--paper) 86%, transparent); border-radius: 6px; font-size: 0.9375rem; line-height: 1.5; text-align: center; text-wrap: balance; color: var(--ink); pointer-events: none; animation: capin 0.4s 0.5s ease-out both; }
 @keyframes capin { from { opacity: 0; margin-top: 8px; } to { opacity: 1; margin-top: 0; } }
 
 /* 연도 카드와 장면 단추 */
@@ -322,7 +328,7 @@ body.atlas-on > main.wrap { max-width: none; margin: 0; padding: 0; display: blo
 .lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr)); gap: 0.4rem; }
 .lab-grid.big { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
 .lab-grid.sm { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.lab-grid.sm .lab-cell span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-body); }
+.lab-grid.sm .lab-cell span { font-family: var(--font-body); line-height: 1.45; }
 .lab-cell { border: 1px solid var(--rule); border-radius: 6px; background: #f4f1e6; padding: 0.3rem 0.4rem 0.4rem; display: flex; flex-direction: column; gap: 0.2rem; }
 .lab-cell svg { width: 100%; height: auto; display: block; }
 .lab-cell span { font-family: var(--font-mono); font-size: 0.75rem; color: #3a3f3c; }
@@ -396,12 +402,12 @@ body.atlas-on > main.wrap { max-width: none; margin: 0; padding: 0; display: blo
 
 @media (max-width: 860px) {
   .cap b { font-size: var(--step-0); }
-  .say { font-size: var(--step--1); }
+  .say, .nar { font-size: var(--step--1); }
   .year.long { font-size: 1.15rem; max-width: 11rem; }
   .p-grid { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  #overlay *, .lab-grid *, .cap, .say { animation: none !important; }
+  #overlay *, .lab-grid *, .cap, .say, .nar { animation: none !important; }
 }
 
 /* 논박 장면에서 주장만 바뀔 때에는 등장 움직임을 생략한다. */

@@ -59,7 +59,7 @@
     return Object.assign({}, A, {
       isDispute: true, D: D, places: { p: D.place },
       sc: D.rounds.map(r => ({
-        yt: D.yt, at: 'p', k: 'dispute', t: r.h, d: r.d, who: r.w, say: r.h, tpl: D.tpl || 'debate', as: D.as, bg: D.bg, cast: D.b, fx: [],
+        yt: D.yt, at: 'p', k: 'dispute', t: r.h, d: r.d, who: r.w, talk: r.h, tpl: D.tpl || 'debate', as: D.as, bg: D.bg, cast: D.b, fx: [],
         pose: r.w === 0 ? 'talk' : (D.idle || 'stand'),
         cpose: D.b.map((_, j) => (r.w === j + 1 ? 'talk' : (D.idleB || 'stand')))
       }))
@@ -75,7 +75,7 @@
   const stage = $('#stage'), base = $('#base'), overlay = $('#overlay');
   const ctx = base.getContext('2d');
   const gTrail = $('#g-trail'), gScene = $('#g-scene'), gMover = $('#g-mover');
-  const cap = $('#cap'), say = $('#say'), slider = $('#slider');
+  const cap = $('#cap'), say = $('#say'), nar = $('#nar'), slider = $('#slider');
 
   /* ── 화면 이동 ── */
   function minScale() { return Math.min(S.W / LAND.W, S.H / LAND.H); }
@@ -242,12 +242,19 @@
       let capY = a[1] - 86 * k;
       if (!say.hidden) {
         const sy = a[1] - S.sayY * k;
-        say.style.left = clamp(a[0] + S.sayX * k, 70, S.W - 70) + 'px';
+        const sx = a[0] + S.sayX * k, hw = say.offsetWidth / 2;
+        const left = clamp(sx, hw + 6, Math.max(hw + 6, S.W - hw - 6));
+        say.style.left = left + 'px';
+        say.style.setProperty('--tail', clamp(sx - left, 14 - hw, hw - 14) + 'px');
         say.style.top = sy + 'px';
         capY = Math.min(capY, sy - say.offsetHeight - 16);
       }
       cap.style.left = clamp(a[0], 110, Math.max(110, S.W - 110)) + 'px';
       cap.style.top = Math.max(capY, cap.offsetHeight + 6) + 'px';
+      if (!nar.hidden) {
+        nar.style.left = clamp(a[0], 130, Math.max(130, S.W - 130)) + 'px';
+        nar.style.top = (a[1] + 15 * k) + 'px';
+      }
     }
   }
   function redraw() { if (!S.W) return; drawBase(); drawOverlay(); }
@@ -258,8 +265,18 @@
     gScene.innerHTML = '';
     cap.hidden = true;
     say.hidden = true;
+    nar.hidden = true;
   }
   const replay = el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; };
+  /* 말하는 사람: 0은 주인공, 1부터는 함께 나오는 사람의 차례이다. 논박 장면은 who, 생애 장면은 by로 적는다. */
+  const spk = (T, sc) => (T.isDispute ? sc.who : sc.by) || 0;
+  function spkName(T, sc) {
+    const w = spk(T, sc);
+    if (T.isDispute) return T.D.names[w];
+    if (!w) return T.n;
+    const cast = sc.cast || SCN.defCast(sc.tpl);
+    return cast[w - 1] ? SCN.castOf(T, cast[w - 1], LIVES).label : '';
+  }
   function showScene() {
     const T = S.T, sc = T.sc[S.i], P = T.places[sc.at];
     const r = SCN.build(sc, T, LIVES);
@@ -272,12 +289,22 @@
     else cap.innerHTML = '<b>' + esc(sc.t) + '</b><span>' + esc(sc.yt + ' · ' + P.n) + '</span>';
     cap.hidden = false;
     replay(cap);
-    if (sc.say) {
-      say.textContent = sc.say;
-      S.sayX = r.xs[sc.who || 0] || 0;
-      S.sayY = (sc.kid || sc.tpl === 'child') && !sc.who ? 42 : 62;
+    // 말풍선: say는 기록에 전하는 말, talk는 상황을 알리려고 지어낸 대사이다. 말하는 사람의 머리 위에 띄운다.
+    const line = sc.say || sc.talk;
+    if (line) {
+      const w = spk(T, sc);
+      say.textContent = line;
+      say.className = 'say' + (sc.say ? '' : ' made');
+      S.sayX = r.xs[w] || 0;
+      S.sayY = r.hs[w] || 62;
       say.hidden = false;
       replay(say);
+    }
+    // 설명 줄: 대사로 풀기 어려운 장면은 말풍선 없이 장면 아래에 한 줄로 설명한다.
+    if (sc.nar) {
+      nar.textContent = sc.nar;
+      nar.hidden = false;
+      replay(nar);
     }
     drawOverlay();
   }
@@ -345,7 +372,7 @@
       S.timer = setTimeout(() => {
         if (tok !== S.tok) return;
         if (S.i >= T.sc.length - 1) stop(); else go(S.i + 1, { anim: true });
-      }, (4600 + sc.d.length * 40) / S.speed);
+      }, (4600 + (sc.d.length + (sc.say || sc.talk || sc.nar || '').length) * 40) / S.speed);
     }
   }
   function play() {
@@ -450,10 +477,13 @@
         '<h3>' + esc(sc.t) + '</h3><p class="p-text">' + esc(sc.d) + '</p>';
     } else {
       const D = sc.dispute && DBY[sc.dispute];
+      const sn = sc.by ? spkName(T, sc) : '';
+      const who = sn ? ' · ' + esc(sn) : '';
       h = '<div class="row"><span class="tag' + (DARK_KIND[sc.k] ? ' dk' : '') + '">' + esc(KIND[sc.k] || '') + '</span><span class="sc-meta mono">장면 ' + (i + 1) + ' / ' + n + '</span></div>' +
         '<h3>' + esc(sc.t) + '</h3><p class="sc-meta">' + esc([sc.yt, sc.age, P.n].filter(Boolean).join(' · ')) + '</p>' +
         '<p class="p-text">' + esc(sc.d) + '</p>' +
-        (sc.say ? '<div class="qbox"><b>전해지는 말</b><span>' + esc(sc.say) + '</span></div>' : '') +
+        (sc.say ? '<div class="qbox"><b>기록에 전하는 말' + who + '</b><span>' + esc(sc.say) + '</span></div>' : '') +
+        (sc.talk ? '<div class="qbox made"><b>장면 대사' + who + ' · 지어낸 말</b><span>' + esc(sc.talk) + '</span></div>' : '') +
         (D ? '<div class="row"><a class="abtn small" href="#dispute-' + D.id + '">논박 장면 보기: ' + esc(D.t) + ' →</a></div>' : '') +
         '<p class="sc-src">근거: ' + esc(srcText(sc.src)) + '</p>';
     }
@@ -486,6 +516,7 @@
     $('#hub-foot').innerHTML = '<h2>자료의 근거</h2>' +
       '<p>장면의 내용은 출간 예정 도서 『통합사회, 사람부터 읽습니다』(가제)의 원고와 2022 개정 교육과정 교과서를 바탕으로 썼습니다. 원고에 없는 연도와 지명은 널리 알려진 전기 사실로 보충했고, 장면마다 근거를 표시했습니다.</p>' +
       '<p>석가모니와 노자처럼 기록이 분명하지 않은 인물은 전해지는 이야기를 따랐습니다. 논박 장면 가운데 가상의 대결은 두 사상가의 책에 담긴 주장을 마주 세운 것이며, 실제로 만나서 나눈 대화가 아닙니다.</p>' +
+      '<p>장면의 말풍선 가운데 노란 말풍선은 책이나 기록에 전하는 말을 옮긴 것이고, 흰 말풍선은 어떤 상황인지 알 수 있도록 지어낸 대사입니다. 흰 말풍선의 말은 그 인물이 실제로 한 말이 아닙니다.</p>' +
       '<p>지도 위의 이동선은 두 장소를 직선으로 이은 것이어서 실제로 지나간 길과 다릅니다. 인물의 생김새와 옷차림은 시대를 짐작할 수 있도록 단순하게 그렸습니다.</p>' +
       '<h2>사용법</h2>' +
       '<p>▶ 재생을 누르면 장면이 차례로 넘어갑니다. ← → 키로 장면을 옮기고 스페이스 바로 재생과 멈춤을 바꿉니다. 지도는 끌어서 옮기고 휠로 확대할 수 있습니다.</p>' +
@@ -494,6 +525,7 @@
 
   /* ── 그림 확인용 화면 (#lab): 사람, 자세, 사물, 이동하는 모습, 장면 틀을 한눈에 본다. ── */
   function renderLab(mode) {
+    const lineText = (T, sc) => sc.say || sc.talk ? ' ｜ ' + (sc.say ? '기록' : '대사') + (sc.by ? '(' + (spkName(T, sc) || '조연 ' + sc.by) + ')' : '') + ': ' + (sc.say || sc.talk) : sc.nar ? ' ｜ 설명: ' + sc.nar : ' ｜ (대사 없음)';
     const cell = (w, hgt, ox, oy, inner, name) => '<div class="lab-cell"><svg viewBox="0 0 ' + w + ' ' + hgt + '"><g transform="translate(' + ox + ',' + oy + ')">' + inner + '</g></svg><span>' + esc(name) + '</span></div>';
     const K0 = LIVES.kant;
     let h = '<header class="hub-head"><p class="eyebrow mono">그림 확인용 화면</p><h1>사람, 사물, 장면 틀</h1><p class="hub-note"><a href="#hub">← 처음 화면</a> · <a href="#lab">그림 목록</a> · <a href="#lab-scenes">모든 장면</a></p></header>';
@@ -501,7 +533,7 @@
       ORDER.forEach(id => {
         const T = LIVES[id];
         h += '<section class="part"><h2 class="part-h">' + T.no + '. ' + esc(T.n) + '</h2><div class="lab-grid sm">' + T.sc.map((sc, j) =>
-          cell(270, 112, 135, 96, SCN.build(sc, T, LIVES).svg, (j + 1) + ' ' + sc.t)).join('') + '</div></section>';
+          cell(270, 112, 135, 96, SCN.build(sc, T, LIVES).svg, (j + 1) + ' ' + sc.t + lineText(T, sc))).join('') + '</div></section>';
       });
       DISPUTES.forEach(D => {
         const T = disputeStory(D);
