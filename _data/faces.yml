@@ -216,3 +216,12 @@
 - name: 테일러
   match: ["테일러"]
   initial: 테
+- name: 아퀴나스
+  match: ["아퀴나스"]
+  img: /assets/faces/aquinas.jpg
+  credit: 카를로 크리벨리 「성 토마스 아퀴나스」(1476)
+  license: 퍼블릭 도메인
+  url: https://commons.wikimedia.org/wiki/File:St-thomas-aquinasFXD.jpg
+- name: 노직
+  match: ["노직"]
+  initial: 노
