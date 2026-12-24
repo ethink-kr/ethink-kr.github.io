@@ -1,0 +1,111 @@
+---
+layout: default
+title: 윤리 사상 지형도
+lead: 교과서 속 사상가 115명이 연도를 따라 세계 지도 위에 나타나는 수업용 지도
+og_image: /assets/og/lab.jpg
+published: false   # 비공개. 공개할 때 이 줄을 지웁니다. 지우면 「윤리 실험실」 목록에도 저절로 나타납니다.
+lab_no: "07"
+lab_info: 사상가 115명 · 지형도 9개 · 사상의 흐름 33개
+lab_subjects: 『현대사회와 윤리』 · 『윤리와 사상』 · 『인문학과 윤리』 · 『윤리문제 탐구』 · 『통합사회』
+lab_desc: 2022 개정 교육과정 다섯 과목의 교과서에 나오는 철학자와 사상가 115명을 세계 지도와 시간축 위에 놓았습니다. 지형도를 고르고 재생 단추를 누르면 사상가가 태어난 순서대로 지도에 나타나고, 이름을 누르면 핵심 개념과 교과서 수록 단원이 나옵니다. 의무론과 결과론, 분배 정의처럼 한 단원에서 함께 배우는 사상가를 지도 위에서 차례로 잇는 '사상의 흐름' 33개도 따라갈 수 있습니다.
+lab_go: 지형도 열기   # 목록에 나오는 단추 이름(없으면 「체험하기」)
+lab_teacher: false    # 선생님 화면이 없는 체험. 목록에서 「선생님 화면」 단추를 감춥니다.
+---
+{% comment %}
+  윤리 사상 지형도. 이 폴더의 style.css, app.js, data/는 지형도 원본(별도 프로젝트 폴더의 site/)을 그대로 복사한 것이고,
+  이 index.html만 에씽크 전용입니다. 처음 화면은 사이트 머리말과 꼬리말 사이에 들어가고, 지형도 화면은 화면 전체를 씁니다.
+  사상가 수, 지형도 수, 흐름 수가 바뀌면 위 앞머리(lead, lab_info, lab_desc)와 아래 머리말 줄의 숫자도 함께 고칩니다.
+  자료를 고치는 방법은 README의 「윤리 실험실 운영」에 있습니다.
+{% endcomment %}
+{% assign atlas_v = site.time | date: '%s' %}
+<link rel="stylesheet" href="{{ '/ethics-lab/atlas/style.css' | relative_url }}?v={{ atlas_v }}">
+<style>
+.lab-meta{margin:0;overflow:hidden;color:var(--accent)}
+.lab-meta .lm-in{display:flex;flex-wrap:wrap;margin-left:-1.6rem}
+.lab-meta .lm-in>span{white-space:nowrap}
+.lab-meta .lm-in>span::before{content:"·";display:inline-block;width:1.6rem;text-align:center;color:var(--muted)}
+</style>
+
+<!-- 처음 화면: 지형도 고르기 -->
+<div id="hub" class="hub hub-in">
+  <section class="issue-hero">
+    <p class="lab-meta mono"><span class="lm-in"><span>ETHICS LAB</span><span>EXPERIENCE {{ page.lab_no }}</span><span>사상가 115명</span><span>지형도 9개</span></span></p>
+    <h1 class="issue-title">{{ page.title }}</h1>
+    <p class="issue-lead">{{ page.lead }}</p>
+    <p class="hub-note" id="hub-note"></p>
+  </section>
+  <noscript><p>이 지도는 브라우저의 자바스크립트를 켜야 볼 수 있습니다.</p></noscript>
+  <ol class="hub-list" id="hub-list"></ol>
+  <section class="hub-foot" id="hub-foot"></section>
+</div>
+
+<!-- 지형도 화면 -->
+<div id="atlas" class="atlas" hidden>
+  <div id="stage" class="stage">
+    <canvas id="base" aria-hidden="true"></canvas>
+    <svg id="overlay" aria-hidden="true"></svg>
+
+    <div class="ui titlebox">
+      <a class="back" href="#hub">← 처음 화면</a>
+      <p class="kicker mono" id="map-kicker"></p>
+      <h1 id="map-title"></h1>
+    </div>
+
+    <div class="ui banner" id="banner" aria-live="polite" hidden>
+      <span class="b-year" id="banner-year"></span>
+      <span class="b-text" id="banner-text"></span>
+    </div>
+
+    <div class="ui tools">
+      <div class="zoom">
+        <button type="button" id="zoom-in" aria-label="확대" title="확대">＋</button>
+        <button type="button" id="zoom-out" aria-label="축소" title="축소">－</button>
+        <button type="button" id="zoom-fit" aria-label="이 시대 전체 보기" title="이 시대 전체 보기">⤢</button>
+      </div>
+    </div>
+
+    <div class="ui yearbox">
+      <p class="era-idx mono" id="era-idx"></p>
+      <p class="year" id="year-big"></p>
+      <p class="era-name" id="era-name"></p>
+      <p class="count-pill mono" id="count-pill"></p>
+    </div>
+
+    <div class="ui legend" id="legend"></div>
+  </div>
+
+  <div id="controls" class="controls">
+    <div class="ctl-row">
+      <button type="button" class="abtn" id="btn-first" title="처음으로">⏮ 처음</button>
+      <button type="button" class="abtn" id="btn-prev" aria-label="이전 사상가" title="이전 사상가 (←)">◀</button>
+      <button type="button" class="abtn primary" id="btn-play" title="재생 (스페이스 바)">▶ 재생</button>
+      <button type="button" class="abtn" id="btn-next" aria-label="다음 사상가" title="다음 사상가 (→)">▶</button>
+      <div class="slider-wrap">
+        <input type="range" id="slider" min="0" max="1000" step="1" value="0" aria-label="연도">
+        <div class="ticks" id="ticks" aria-hidden="true"></div>
+      </div>
+      <select id="speed" aria-label="재생 속도">
+        <option value="0.5">느리게</option>
+        <option value="1" selected>보통</option>
+        <option value="2">빠르게</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="pause-on" checked> 사상가마다 잠깐 멈춤</label>
+    </div>
+    <div class="era-tabs" id="era-tabs" role="tablist" aria-label="시대"></div>
+  </div>
+
+  <aside id="panel" class="panel">
+    <section class="p-sec" id="p-era"></section>
+    <section class="p-sec" id="p-filter"></section>
+    <section class="p-sec" id="p-route"></section>
+    <section class="p-sec" id="p-card"></section>
+    <section class="p-sec" id="p-index"></section>
+  </aside>
+</div>
+
+{% comment %} defer: 사이트의 방문 통계 코드가 먼저 돌게 하려는 것입니다(지형도 앱이 창 제목을 바꾸기 전의 제목을 기록). {% endcomment %}
+<script defer src="{{ '/ethics-lab/atlas/data/land.js' | relative_url }}?v={{ atlas_v }}"></script>
+<script defer src="{{ '/ethics-lab/atlas/data/thinkers.js' | relative_url }}?v={{ atlas_v }}"></script>
+<script defer src="{{ '/ethics-lab/atlas/data/atlas.js' | relative_url }}?v={{ atlas_v }}"></script>
+<script defer src="{{ '/ethics-lab/atlas/data/curriculum.js' | relative_url }}?v={{ atlas_v }}"></script>
+<script defer src="{{ '/ethics-lab/atlas/app.js' | relative_url }}?v={{ atlas_v }}"></script>

@@ -75,6 +75,7 @@ downloads:
 | 윤리 실험실(목록) | `/ethics-lab/` (상단 메뉴 「윤리 실험실」) |
 | EXPERIENCE 01 · 나와 닮은 사상가 | `/ethics-lab/thinker/` (단독 파일: 선생님용 `/ethics-lab/thinker/ethink-thinker.html`, 학생용 `ethink-thinker-student.html`, 앱은 `_includes/thinker-app.html`) |
 | EXPERIENCE 02 · 내 삶의 시간표 (비공개) | `/ethics-lab/timetable/` (단독 파일: 선생님용 `/ethics-lab/timetable/ethink-timetable.html`, 학생용 `ethink-timetable-student.html`, 앱은 `_includes/timetable-app.html`) |
+| EXPERIENCE 07 · 윤리 사상 지형도 (비공개) | `/ethics-lab/atlas/` (지형도 하나를 바로 여는 주소: `/ethics-lab/atlas/#east`처럼 끝에 지형도 이름을 붙임. 선생님 화면과 단독 파일은 없음) |
 | 옛 주소 | `/thinker/` → `/ethics-lab/thinker/`로 넘겨 줍니다(`?from=` 표시도 그대로 넘김) |
 
 ### 윤리 실험실 운영
@@ -82,6 +83,7 @@ downloads:
 - **비공개·공개 전환**: 체험 폴더의 `index.html`과 단독 파일 두 곳 앞머리에 `published: false`가 있으면 사이트에 만들어지지 않고 목록에도 나오지 않습니다. EXPERIENCE 02를 공개하려면 `ethics-lab/timetable/` 두 파일에서 그 줄을 지우고 올립니다.
 - 새 체험을 더할 때: `ethics-lab/새이름/index.html`을 만들고 앞머리에 `lab_no: "03"`과 소개 항목을 넣습니다. 머리말 줄은 `ETHICS LAB · EXPERIENCE 03` 형식으로 씁니다. 「윤리 실험실」이라는 말은 상단 메뉴 이름으로만 씁니다.
 - 체험마다 학생 화면 외에 **선생님 화면**(`#teacher`)이 있습니다. 학생이 결과 화면의 결과 코드를 채팅방 등에 붙이면, 교사가 「우리 반 결과」 탭에 모아 붙여 반 전체 분포를 봅니다. 서버 전송은 없습니다. 주소 옵션: 시간표 `?ep=1~3`(사건 고정)·`?cls=반`, 사상가 `?scope=west|east|mix`·`?cls=반`.
+- **윤리 사상 지형도(EXPERIENCE 07, 비공개)**: 교과서 속 사상가를 지도와 시간축에 놓은 수업용 지도입니다. 사상가 설명문을 검토한 뒤 `ethics-lab/atlas/index.html` 앞머리의 `published: false` 줄을 지우고 올리면 공개되고 목록에도 나타납니다. 비공개인 동안에도 `app.js`와 `data/` 파일은 사이트에 올라가 있습니다(어디에서도 연결하지 않음). `ethics-lab/atlas/`의 `style.css`, `app.js`, `data/`는 지형도 원본(별도 프로젝트 폴더의 `site/`)을 그대로 복사한 것이고, `index.html`만 에씽크 전용입니다. 사상가 설명은 `data/thinkers.js`, 시대 설명과 사상의 흐름은 `data/atlas.js`에서 고치며, 원본과 이 폴더를 같이 고칩니다. 사상가 수, 지형도 수, 흐름 수가 바뀌면 `index.html` 앞머리와 머리말 줄의 숫자도 고칩니다. 목록의 단추 이름은 앞머리 `lab_go`, 「선생님 화면」 단추를 감추는 표시는 `lab_teacher: false`입니다. 전용 공유 썸네일은 아직 없어 목록 썸네일(`lab.jpg`)을 씁니다.
 - 활동지 한글 파일: `files/ethics-lab-01-thinker-worksheet.hwpx`, `files/ethics-lab-02-timetable-worksheet.hwpx`. 선생님 화면 「활동지 인쇄」 탭의 「한글 파일(HWPX) 내려받기」 단추가 이 파일을 내려받게 합니다. 문항을 바꿀 때는 `_tools/worksheet-hwpx.py`의 문항을 고친 뒤 HWPX 스킬 경로를 넣어 다시 만듭니다(웹 활동지 문항도 함께 고칠 것).
 - 공유 썸네일: `assets/og/lab.jpg`(목록), `thinker.jpg`, `timetable.jpg`. 다시 만들 때는 `node _tools/og-page.cjs thinker "ETHICS LAB · EXPERIENCE 01 · 사상가 24인 · 문장 48개" "나와 닮은 사상가는?" "이름을 가린 문장 16개로 찾는\n나의 철학 짝꿍" /ethics-lab/thinker mark`처럼 씁니다.
 
