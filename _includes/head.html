@@ -2,13 +2,17 @@
 {% include favicon.html %}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+<title>{% if page.title %}{{ page.title }} · 에씽크 Ethink{% else %}에씽크 Ethink · {{ site.tagline }}{% endif %}</title>
 <meta name="description" content="{{ page.lead | default: page.question | default: site.description | strip_html | truncate: 150 }}">
 <meta property="og:title" content="{{ page.title | default: site.title }}">
 <meta property="og:description" content="{{ page.lead | default: page.question | default: site.description | strip_html | truncate: 150 }}">
 <meta property="og:type" content="{% if page.layout == 'issue' or page.layout == 'item' or page.layout == 'read' %}article{% else %}website{% endif %}">
-<meta property="og:site_name" content="{{ site.title }}">
+<meta property="og:site_name" content="에씽크 Ethink">
 <meta property="og:locale" content="ko_KR">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"에씽크","alternateName":["Ethink","ethink","에싱크","ethink.kr"],"url":"https://ethink.kr/","inLanguage":"ko","publisher":{"@type":"Person","name":"박재형"},"sameAs":["https://www.instagram.com/ethink.kr/","https://pf.kakao.com/_PVHxjn"]}
+</script>
+
 {% assign og_img = "/assets/og/site.jpg" %}
 {% if page.og_image %}{% assign og_img = page.og_image %}{% elsif page.layout == "issue" %}{% assign og_img = "/assets/og/" | append: page.issue_id | append: ".jpg" %}{% elsif page.layout == "item" and page.issue %}{% assign og_img = "/assets/og/" | append: page.issue | append: ".jpg" %}{% elsif page.url == "/about/" %}{% assign og_img = "/assets/og/about.jpg" %}{% elsif page.url == "/channel/" %}{% assign og_img = "/assets/og/channel.jpg" %}{% elsif page.url == "/reading/" or page.layout == "read" %}{% assign og_img = "/assets/og/reading.jpg" %}{% elsif page.url == "/ethics-lab/" %}{% assign og_img = "/assets/og/lab.jpg" %}{% elsif page.url == "/tools/" %}{% assign og_img = "/assets/og/tools.jpg" %}{% elsif page.url == "/saved/" %}{% assign og_img = "/assets/og/saved.jpg" %}{% elsif page.url == "/board/" %}{% assign og_img = "/assets/og/board.jpg" %}{% endif %}
 <meta property="og:url" content="{{ page.url | absolute_url }}">
