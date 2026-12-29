@@ -246,6 +246,12 @@
   name: 특별 기획
   about: 하나의 주제를 여러 편에 걸쳐 이어 가는 기획 연재입니다.
   items:
+  - title: '선생님의 2026학년도 생활기록부: 한해 동안 수고하신 선생님께'
+    desc: 교과서 문장을 빌려 선생님의 한 해를 생활기록부 항목으로 적고, 학생들과 우리 윤리 수업 생활기록부를 써 보는 활동지를 함께 제공합니다.
+    url: https://pf.kakao.com/_PVHxjn/contents/posts/115726175
+    date: 2026. 12.
+    tags:
+    - 활동지
   - title: 시험 성적표를 받아 든 수험생들을 위한 편지
     desc: 성적표를 받아 든 수험생들에게 위로와 격려의 마음을 편지로 전합니다.
     url: https://pf.kakao.com/_PVHxjn/contents/posts/115591062
