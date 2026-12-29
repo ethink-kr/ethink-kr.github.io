@@ -225,3 +225,9 @@
 - name: 노직
   match: ["노직"]
   initial: 노
+- name: 찰스 테일러
+  match: ["찰스 테일러"]
+  initial: 테
+- name: 부버
+  match: ["부버", "마르틴 부버"]
+  initial: 부

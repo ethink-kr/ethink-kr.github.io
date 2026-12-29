@@ -70,8 +70,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outli
 .item-title { font-family: var(--font-display); font-size: var(--step-2); line-height: 1.45; margin: 0.35rem 0 0; text-wrap: balance; }
 .item-title a { text-decoration: none; }
 .item-title a:hover { color: var(--accent); }
-.item-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-@media (max-width: 40rem) { .item-boxes { grid-template-columns: 1fr; } }
+/* 수업 질문 → 주의할 점 순서로 위아래에 한 칸씩, 너비 전체를 쓴다(2026-12-29) */
+.item-boxes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
 .box { min-width: 0; padding: 1rem 1.1rem; border-radius: 6px; }
 .box p { margin: 0; }
 .box-q { background: var(--surface); border: 1px solid var(--rule); }
